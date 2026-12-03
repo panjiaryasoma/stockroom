@@ -105,7 +105,7 @@ export default function App() {
           <div className="form-grid">
             <label>Kode produk<input ref={codeRef} required maxLength={20} value={draft.code} onChange={e => setDraft({...draft,code:e.target.value})} placeholder="PRD-001" /></label>
             <label>Nama produk<input required maxLength={100} value={draft.name} onChange={e => setDraft({...draft,name:e.target.value})} placeholder="Keyboard Mechanical" /></label>
-            <label>Harga (Rp)<input required type="number" min="0.000001" step="any" value={draft.price} onChange={e => setDraft({...draft,price:e.target.value})} /></label>
+            <label>Harga (Rp)<input required type="number" min="0" step="any" value={draft.price} onChange={e => setDraft({...draft,price:e.target.value})} /></label>
             <label>Stok<input required type="number" min="0" max="2147483647" step="1" value={draft.stock} onChange={e => setDraft({...draft,stock:e.target.value})} /></label>
           </div>
           <label className="check"><input type="checkbox" checked={draft.isActive} onChange={e => setDraft({...draft,isActive:e.target.checked})}/> Produk aktif</label>

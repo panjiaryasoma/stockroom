@@ -17,8 +17,6 @@ builder.Services.AddDbContext<InventoryDbContext>(options =>
         ?? throw new InvalidOperationException("Inventory connection is missing.")));
 
 var app = builder.Build();
-app.UseExceptionHandler();
-app.UseStatusCodePages();
 app.Use(async (context, next) =>
 {
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
@@ -28,6 +26,8 @@ app.Use(async (context, next) =>
         context.Response.Headers["Cache-Control"] = "no-store";
     await next(context);
 });
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
