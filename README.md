@@ -12,7 +12,7 @@ Terminal 1:
 ```sh
 dotnet run --project backend/UTS_IF133_1003240008.csproj
 ```
-The launch profile binds localhost:5080 and enables Swagger at http://localhost:5080/swagger/index.html. The initial EF migration is applied on startup and creates the local SQLite database. Override the database using ConnectionStrings__Inventory if necessary.
+The launch profile binds localhost:5080 and enables Swagger at http://localhost:5080/swagger/index.html. The initial EF migration is checked on startup and creates the local SQLite database if it is missing. Override the database using ConnectionStrings__Inventory if necessary.
 
 Terminal 2:
 ```sh
@@ -24,22 +24,9 @@ Open http://localhost:5173. Vite proxies API calls to port 5080. No mock API: cr
 
 For a single-process local demo, build the frontend and copy frontend/dist contents into backend/wwwroot before running the backend. Both browser and API then share port 5080.
 
-## Sample SQLite database (optional)
+## SQLite database
 
-[`database/stockroom-demo.db`](database/stockroom-demo.db) contains 10 fictional products and the applied initial EF migration. The default local database is still created empty by EF Core.
-
-To demo the sample data without modifying the tracked file or your existing inventory, copy it to a new ignored local database and set the connection string. From the repository root in PowerShell:
-
-```powershell
-if (Test-Path ./backend/stockroom-demo-local.db) {
-    throw "Local demo database already exists; choose a new filename or reuse it without copying."
-}
-Copy-Item ./database/stockroom-demo.db ./backend/stockroom-demo-local.db
-$env:ConnectionStrings__Inventory = "Data Source=$((Resolve-Path ./backend/stockroom-demo-local.db).Path)"
-dotnet run --project backend/UTS_IF133_1003240008.csproj
-```
-
-Use Terminal 2 as above to run the frontend. To restore the default connection in the same PowerShell session, run `Remove-Item Env:ConnectionStrings__Inventory`.
+[`backend/stockroom.db`](backend/stockroom.db) is the initial, empty SQLite database for this coursework submission. Its schema matches the initial EF Core migration. The backend uses it by default; create product records through the frontend or Swagger. The database is tracked for submission purposes only; do not commit personal inventory data or SQLite journal files.
 
 ## Architecture
 Browser → HTTP JSON → ProductsController → EF Core DbContext → SQLite. DTO validation, database unique index, and global ProblemDetails handling keep API contracts consistent. Search/filter/sort and dashboard summaries are client-side for the small-inventory scope; CSV exports the filtered/sorted view.
@@ -68,4 +55,4 @@ Stock bands: 0 = empty, 1–4 = low, 5+ = available. Active status is independen
 - Manual evidence checklist: [docs/testing.md](docs/testing.md).
 
 ## Boundaries
-Local, single-user portfolio/learning prototype, not a production inventory system. No authentication, authorization, audit history, purchase/stock movements, multi-user concurrency protection, or production hosting. Do not expose the API publicly without those safeguards. Runtime SQLite files, secrets and generated builds are ignored; only the fictional sample database is tracked. The frontend currently installs pinned direct dependencies via npm install; generate and commit a package lock in a connected build environment before adopting npm ci. Test screenshots and the student report must be prepared from actual runs.
+Local, single-user portfolio/learning prototype, not a production inventory system. No authentication, authorization, audit history, purchase/stock movements, multi-user concurrency protection, or production hosting. Do not expose the API publicly without those safeguards. Other SQLite files, secrets and generated builds are ignored; the initial coursework database is explicitly tracked. The frontend currently installs pinned direct dependencies via npm install; generate and commit a package lock in a connected build environment before adopting npm ci. Test screenshots and the student report must be prepared from actual runs.

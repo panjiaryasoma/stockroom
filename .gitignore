@@ -4,7 +4,7 @@
 **/dist/
 backend/wwwroot/
 *.db
-!/database/stockroom-demo.db
+!/backend/stockroom.db
 *.db-shm
 *.db-wal
 *.db-journal
