@@ -11,6 +11,18 @@ type Draft = typeof blank
 const message = (error: unknown) => error instanceof Error ? error.message : 'Terjadi kesalahan.'
 
 export default function App() {
+  const [dark, setDark] = useState(() => {
+    try {
+      const saved = localStorage.getItem('stockroom-theme')
+      if (saved === 'dark' || saved === 'light') return saved === 'dark'
+    } catch { /* Theme preference is optional. */ }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    try { localStorage.setItem('stockroom-theme', dark ? 'dark' : 'light') } catch { /* Storage may be blocked. */ }
+  }, [dark])
+
   const [products, setProducts] = useState<Product[]>([])
   const [query, setQuery] = useState<Query>(defaultQuery)
   const [loading, setLoading] = useState(true)
@@ -85,11 +97,20 @@ export default function App() {
     setQuery(prev => ({ ...prev, sort: key, order: prev.sort === key && prev.order === 'asc' ? 'desc' : 'asc' }))
   }
 
-  return <div className="shell">
+  return <>
+    <a className="skip-link" href="#overview">Lewati ke konten utama</a>
+    <header className="topbar">
+      <a href="#overview" className="brand">Stockroom <small>Inventory</small></a>
+      <nav className="topnav" aria-label="Navigasi tambahan">
+        <a href="/swagger/index.html" target="_blank" rel="noreferrer">API docs</a>
+        <button type="button" className="theme-toggle" aria-pressed={dark} onClick={() => setDark(value => !value)} aria-label="Dark mode">{dark ? 'Dark mode: On' : 'Dark mode: Off'}</button>
+      </nav>
+    </header>
+    <div className="shell">
     <aside className="sidebar">
-      <a href="#overview" className="brand"><span className="brand-mark" aria-hidden="true">S</span><span>stockroom<span className="brand-dot">.</span><small>INVENTORY WORKSPACE</small></span></a>
-      <nav aria-label="Navigasi utama"><span className="nav-label">WORKSPACE</span><a href="#overview">▦ &nbsp; Ringkasan</a><a href="#products">▤ &nbsp; Produk</a></nav>
-      <div className="side-note"><strong>Local workspace</strong><small>ASP.NET Core · SQLite</small><a href="/swagger/index.html" target="_blank" rel="noreferrer">API docs ↗</a></div>
+      <div className="sidebar-account"><span className="nav-label">Inventory workspace</span><strong>Local workspace</strong><small>ASP.NET Core · SQLite</small></div>
+      <nav aria-label="Navigasi utama"><a href="#overview">Ringkasan</a><a href="#products">Daftar produk</a></nav>
+      <div className="side-note"><span className="nav-label">Quick actions</span><button className="text-button" onClick={() => openEditor()} disabled={busy || loading}>Tambah produk</button></div>
     </aside>
     <main id="overview">
       <header className="page-header"><div><p className="eyebrow">INVENTORY / OVERVIEW</p><h1>Inventori</h1><p className="muted">Kelola persediaan, pantau stok, dan temukan produk dengan cepat.</p></div><button className="primary" onClick={() => openEditor()} disabled={busy || loading}>+ Tambah produk</button></header>
@@ -131,5 +152,6 @@ export default function App() {
       </section>
       <footer className="app-footer">STOCKROOM &nbsp; / &nbsp; INVENTORY MANAGEMENT SYSTEM</footer>
     </main>
-  </div>
+    </div>
+  </>
 }
